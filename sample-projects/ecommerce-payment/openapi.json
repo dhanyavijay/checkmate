@@ -1,0 +1,177 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Payment & Discount Processing API",
+    "description": "Checkmate AI Sample Microservice API Specification",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8000/api/v1/mock-service",
+      "description": "Local Mock Service"
+    }
+  ],
+  "paths": {
+    "/payments/charge": {
+      "post": {
+        "summary": "Process Payment Charge",
+        "operationId": "processCharge",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "amount",
+                  "currency",
+                  "token"
+                ],
+                "properties": {
+                  "amount": {
+                    "type": "number",
+                    "example": 100.0
+                  },
+                  "currency": {
+                    "type": "string",
+                    "example": "USD"
+                  },
+                  "token": {
+                    "type": "string",
+                    "example": "tok_visa_valid"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Payment successfully settled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "transaction_id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid charge parameters or token"
+          }
+        }
+      }
+    },
+    "/discounts/calculate": {
+      "post": {
+        "summary": "Calculate Loyalty Discount",
+        "operationId": "calculateDiscount",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "order_amount",
+                  "member_tier"
+                ],
+                "properties": {
+                  "order_amount": {
+                    "type": "number",
+                    "example": 500.0
+                  },
+                  "items_count": {
+                    "type": "integer",
+                    "example": 4
+                  },
+                  "member_tier": {
+                    "type": "string",
+                    "example": "platinum"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Discount calculated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "final_amount": {
+                      "type": "number"
+                    },
+                    "discount_applied": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rates/convert": {
+      "get": {
+        "summary": "Convert Currency",
+        "operationId": "convertCurrency",
+        "parameters": [
+          {
+            "name": "amount",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Currency converted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "converted_amount": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

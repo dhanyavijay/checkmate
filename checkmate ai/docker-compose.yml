@@ -1,0 +1,57 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: checkmate-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: checkmate
+      POSTGRES_PASSWORD: checkmate_dev_secret
+      POSTGRES_DB: checkmate
+    ports:
+      - "5432:5432"
+    volumes:
+      - checkmate_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U checkmate -d checkmate"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: checkmate-backend
+    restart: on-failure
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_ENV=production
+      - DATABASE_URL=postgresql://checkmate:checkmate_dev_secret@postgres:5432/checkmate
+      - SECRET_KEY=checkmate_autonomous_qa_secret_key_prod_2026
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+      - OLLAMA_MODEL=llama3:8b
+      - EXECUTION_TIMEOUT_SECONDS=30
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./sample-projects:/app/sample-projects:ro
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: checkmate-frontend
+    restart: on-failure
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
+
+volumes:
+  checkmate_pgdata:
